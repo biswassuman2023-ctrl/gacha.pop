@@ -16,11 +16,14 @@ export function Steps() {
         >
           <span
             aria-hidden
-            className="bg-coral border-line/70 text-ink font-display flex size-7 shrink-0 items-center justify-center rounded-full border text-[12px] font-bold md:size-[26px]"
+            // text-ink-solid, not text-ink: this digit sits on the coral
+            // fill, which stays the same bright color in dark mode, so the
+            // digit must stay dark in both modes too.
+            className="bg-coral border-line/70 text-ink-solid font-display flex size-7 shrink-0 items-center justify-center rounded-full border text-[12px] font-bold md:size-[26px]"
           >
             {index + 1}
           </span>
-          <p className="text-ink/80 font-body text-[15px] leading-[1.55] md:mt-3.5 md:text-[15.5px]">
+          <p className="text-ink/80 font-body text-[15px] leading-[1.55] md:mt-1 md:text-[15.5px]">
             {step}
           </p>
         </li>

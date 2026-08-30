@@ -6,7 +6,7 @@ import { content } from "@/lib/content";
  */
 export function Masthead() {
   return (
-    <header className="border-ink/12 flex flex-col gap-1.5 border-b pt-7 pb-4 sm:flex-row sm:items-baseline sm:justify-between sm:pt-10 sm:pb-5">
+    <header className="border-ink/12 flex flex-col gap-1.5 border-b pt-7 pb-4 sm:flex-row sm:items-baseline sm:justify-between sm:pt-5 sm:pb-1">
       <p
         data-reveal
         className="text-pink font-display text-[13px] font-bold tracking-[0.22em] uppercase"

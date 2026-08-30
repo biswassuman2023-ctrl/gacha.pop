@@ -2,7 +2,7 @@ import { content } from "@/lib/content";
 
 export function HeroCopy() {
   return (
-    <div className="pt-12 pb-11 text-center sm:pt-16 sm:pb-14">
+    <div className="pt-12 pb-11 text-center sm:pt-6 sm:pb-1">
       {/* max-w in em keeps the headline at two lines as the clamp scales it. */}
       <h1
         data-reveal
@@ -12,7 +12,7 @@ export function HeroCopy() {
       </h1>
       <p
         data-reveal
-        className="text-ink/65 font-body mx-auto mt-5 max-w-[34rem] text-[16px] leading-[1.6] text-balance sm:mt-6 sm:text-[17px]"
+        className="text-ink/65 font-body mx-auto mt-5 max-w-[34rem] text-[16px] leading-[1.6] text-balance sm:mt-2 sm:text-[17px]"
       >
         {content.description}
       </p>

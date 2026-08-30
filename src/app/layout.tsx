@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${rounded.variable} ${dmSans.variable} bg-surface scheme-light antialiased`}
+      className={`${rounded.variable} ${dmSans.variable} bg-surface antialiased`}
     >
       <head>
         {/* Without JS the entrance never runs, so the content must not stay hidden. */}

@@ -21,7 +21,7 @@ export default function LandingPage() {
 
         <MachineStage />
 
-        <section className="bg-page flex-1 pt-12 pb-16 sm:pt-14 sm:pb-20">
+        <section className="bg-page flex-1 pt-10 pb-12 sm:pt-6 sm:pb-6">
           <div className="mx-auto w-full max-w-[1000px] px-5 sm:px-8">
             <Steps />
             <Cta />

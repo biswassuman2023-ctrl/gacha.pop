@@ -14,11 +14,55 @@
      match it exactly so the image edges dissolve instead of reading as a
      pasted-in rectangle. Do not "correct" this value. */
   --color-stage: #d9ebef;
+
+  /* Fixed regardless of theme: used only for text/digits that sit directly on
+     a coral fill (CTA label, step-number digits). The fill stays the same
+     bright coral in both modes, so the text on top must stay dark in both
+     modes too - if this tracked --color-ink instead, it would flip to
+     near-white in dark mode and drop the coral button text to ~2.9:1,
+     the same AA failure that ruled out white text in light mode. */
+  --color-ink-solid: #151923;
 }
 
 @theme inline {
   --font-display: var(--font-rounded), ui-rounded, system-ui, sans-serif;
   --font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Declares real support for both schemes so the browser stops applying its
+   own forced-dark inversion heuristic (the "dark brown page / dark teal
+   machine band" look) and renders the palette below instead. */
+:root {
+  color-scheme: light dark;
+}
+
+/* Dark mode is a deliberate palette, not an inversion: derived from the same
+   ink/line family as light mode rather than a separate set of colors.
+   Accents (coral, pink) are left unchanged - they already clear AA against
+   the dark grounds below, and brightening them "because it's dark now" is
+   exactly the oversaturation the design explicitly avoids. Blue is nudged
+   lighter for margin since it is thinner and doubles as the focus ring.
+   --color-stage is intentionally NOT listed here - see its comment above:
+   it is sampled from the fixed artwork's own baked-in background, so it
+   stays byte-identical in both modes and reads as the machine's own light
+   glowing at night, rather than a leftover light-mode color. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Deep warm navy, not a muddy brown or teal - drawn from the same family
+       as light mode's --color-ink (#151923) rather than an unrelated hue. */
+    --color-page: #11151f;
+    /* Slightly lighter than --color-page, mirroring how --color-surface sits
+       a shade brighter than --color-page in light mode too. */
+    --color-surface: #181d29;
+    --color-ink: #fff8ee;
+    /* Deliberately darker than both grounds above, not lighter: in light
+       mode the border/shadow is a near-black cast ON a pale page, so the
+       dark-mode version keeps that same "shadow is darker than its surface"
+       relationship instead of switching to a light rim. */
+    --color-line: #0a0d16;
+    --color-blue: #4c8fe6;
+    --color-lavender: #cbb9f5;
+  }
 }
 
 /* The entrance only starts hidden when motion is welcome. Under reduced
