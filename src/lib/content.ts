@@ -21,3 +21,57 @@ export const content = {
     height: 2176,
   },
 } as const;
+
+export const createPageContent = {
+  heading: "Write what's inside your gacha.",
+  subheading:
+    "Each capsule holds one message. They won't know which one they'll pull until they open it.",
+  title: {
+    label: "Title",
+    placeholder: "A tiny gacha for you",
+    maxLength: 60,
+    requiredError: "Give your gacha a title before continuing.",
+  },
+  messages: {
+    label: "Messages",
+    placeholder: "Write your message",
+    emptyError: "This capsule needs a message.",
+    min: 1,
+    max: 10,
+    maxLength: 320,
+    // The metadata is a short contextual line, not a second message, so it
+    // gets the same cap as the gacha title rather than the 320-char limit
+    // that applies to the actual secret message.
+    metadataMaxLength: 60,
+    metadataPlaceholder: "Write your message here",
+    // Seeds for the 3 messages present on load. Purely a starting point -
+    // fully editable, and never re-applied once the field has a value.
+    initialLabels: [
+      "A little note for you",
+      "Something I wanted to say",
+      "A tiny surprise for you",
+    ],
+  },
+  addMessage: "Add message",
+  back: "Back",
+  preview: "Preview",
+} as const;
+
+export const previewContent = {
+  eyebrow: "Preview",
+  back: "Back to editing",
+  /** Live status line under the machine - tells the recipient what to do next. */
+  hint: {
+    idle: "Turn the dial to pull a capsule",
+    pulling: "Something is on its way down",
+    ready: "Tap the capsule to open it",
+    again: "Turn the dial for another",
+  },
+  reveal: {
+    eyebrow: "Inside the capsule",
+    close: "Close",
+    again: "Pull again",
+  },
+  capsulesInside: (n: number) =>
+    `${n} capsule${n === 1 ? "" : "s"} waiting inside`,
+} as const;

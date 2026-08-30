@@ -16,11 +16,11 @@
   --color-stage: #d9ebef;
 
   /* Fixed regardless of theme: used only for text/digits that sit directly on
-     a coral fill (CTA label, step-number digits). The fill stays the same
-     bright coral in both modes, so the text on top must stay dark in both
-     modes too - if this tracked --color-ink instead, it would flip to
-     near-white in dark mode and drop the coral button text to ~2.9:1,
-     the same AA failure that ruled out white text in light mode. */
+     a bright accent fill (pink on the landing page, coral on the creator
+     page). The fill stays the same bright color in both modes, so the text
+     on top must stay dark in both modes too - if this tracked --color-ink
+     instead, it would flip to near-white in dark mode and drop that text to
+     ~2.9-3.2:1, the same AA failure that ruled out white text in light mode. */
   --color-ink-solid: #151923;
 }
 

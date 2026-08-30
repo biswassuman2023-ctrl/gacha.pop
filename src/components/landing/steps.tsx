@@ -16,10 +16,11 @@ export function Steps() {
         >
           <span
             aria-hidden
-            // text-ink-solid, not text-ink: this digit sits on the coral
-            // fill, which stays the same bright color in dark mode, so the
-            // digit must stay dark in both modes too.
-            className="bg-coral border-line/70 text-ink-solid font-display flex size-7 shrink-0 items-center justify-center rounded-full border text-[12px] font-bold md:size-[26px]"
+            // Pink, matching the brand mark and CTA - one accent system, not
+            // a second coral one. text-ink-solid, not text-ink: this digit
+            // sits on the pink fill, which stays the same bright color in
+            // dark mode, so the digit must stay dark in both modes too.
+            className="bg-pink border-line/70 text-ink-solid font-display flex size-7 shrink-0 items-center justify-center rounded-full border text-[12px] font-bold md:size-[26px]"
           >
             {index + 1}
           </span>

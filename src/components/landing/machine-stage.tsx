@@ -1,6 +1,4 @@
-import { content } from "@/lib/content";
-
-const { machine } = content;
+import { MachineInteractive } from "./machine-interactive";
 
 /**
  * The artwork is final and is served byte-for-byte as supplied, so it uses a
@@ -17,21 +15,13 @@ const { machine } = content;
  * the machine keeps scaling by viewport width as before. On desktop the
  * height clamp binds instead, which is what stops the machine from forcing
  * a full extra scroll on shorter laptop screens (1366x768 and similar).
+ *
+ * The image and its interactive parts live in MachineInteractive.
  */
 export function MachineStage() {
   return (
     <div className="bg-stage flex justify-center px-4 py-8 sm:px-6 sm:py-4">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        data-reveal
-        src={machine.src}
-        alt={machine.alt}
-        width={machine.width}
-        height={machine.height}
-        fetchPriority="high"
-        decoding="async"
-        className="h-auto w-auto max-w-[clamp(240px,40vw,480px)] max-h-[clamp(280px,45dvh,600px)]"
-      />
+      <MachineInteractive />
     </div>
   );
 }
