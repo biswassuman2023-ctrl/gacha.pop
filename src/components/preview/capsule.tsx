@@ -16,13 +16,22 @@ const SHELL: Record<CapsuleColor, { dome: string; seam: string }> = {
   yellow: { dome: "#f0b23c", seam: "#c88a22" },
 };
 
-/** Cycles capsule colours so consecutive pulls look different. */
+/** The four available capsule colours. */
 export const CAPSULE_COLORS: CapsuleColor[] = [
   "pink",
   "green",
   "blue",
   "yellow",
 ];
+
+/**
+ * Picks a colour at random, independently every time. Repeats across
+ * consecutive pulls are expected, not a bug - this is not an index that
+ * advances, it is a fresh coin flip each call.
+ */
+export function pickCapsuleColor(): CapsuleColor {
+  return CAPSULE_COLORS[Math.floor(Math.random() * CAPSULE_COLORS.length)];
+}
 
 export function Capsule({
   color = "pink",

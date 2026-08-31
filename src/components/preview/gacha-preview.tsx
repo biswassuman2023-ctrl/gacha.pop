@@ -1,13 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { Reveal } from "@/components/landing/reveal";
 import { previewContent } from "@/lib/content";
-import { pickMessage, type Gacha, type GachaMessage } from "@/lib/gacha";
+import { pickMessage, type GachaMessage } from "@/lib/gacha";
+import {
+  getDraftGachaSnapshot,
+  getServerDraftGachaSnapshot,
+} from "@/lib/gacha-draft";
 import {
   Capsule,
   CAPSULE_COLORS,
+  pickCapsuleColor,
   type CapsuleColor,
 } from "@/components/preview/capsule";
 import {
@@ -20,28 +25,48 @@ import { MessageReveal } from "@/components/preview/message-reveal";
 /** How many capsule glyphs to show before it becomes a crowd. */
 const MAX_GLYPHS = 5;
 
-export function GachaPreview({ gacha }: { gacha: Gacha }) {
+/** No external source ever pushes a change while this page is mounted - the
+ *  only writer is /create, on a page that has already navigated away by the
+ *  time this reads it - so there is nothing to subscribe to. */
+function subscribeToNothing() {
+  return () => {};
+}
+
+export function GachaPreview() {
+  // Reads the draft saved by /create. useSyncExternalStore (rather than an
+  // effect + setState) is what actually avoids a flash of the empty state:
+  // it resolves the real client value before the first paint commits,
+  // instead of painting once with nothing and correcting a frame later.
+  const gacha = useSyncExternalStore(
+    subscribeToNothing,
+    getDraftGachaSnapshot,
+    getServerDraftGachaSnapshot,
+  );
   const [phase, setPhase] = useState<MachinePhase>("idle");
   const [pullCount, setPullCount] = useState(0);
+  const [capsuleColor, setCapsuleColor] = useState<CapsuleColor>(() =>
+    pickCapsuleColor(),
+  );
   const [message, setMessage] = useState<GachaMessage | null>(null);
-  const lastMessageId = useRef<string | undefined>(undefined);
   const machineRef = useRef<GachaMachineHandle>(null);
 
-  // Each pull hands out the next colour in the cycle, so consecutive capsules
-  // are visibly different objects rather than the same one reappearing.
-  const capsuleColor: CapsuleColor =
-    CAPSULE_COLORS[pullCount % CAPSULE_COLORS.length];
-
-  const handlePullStart = useCallback(() => setPhase("pulling"), []);
+  // A fresh, independent coin flip at the start of every pull - not an
+  // index that advances, so nothing about it is sequential, and it is fixed
+  // for the rest of that pull the moment it is chosen.
+  const handlePullStart = useCallback(() => {
+    setCapsuleColor(pickCapsuleColor());
+    setPhase("pulling");
+  }, []);
 
   const handlePullEnd = useCallback(() => setPhase("ready"), []);
 
   const handleOpenCapsule = useCallback(() => {
-    const picked = pickMessage(gacha.messages, lastMessageId.current);
-    lastMessageId.current = picked.id;
-    setMessage(picked);
+    if (!gacha) return;
+    // Independent of capsuleColor: which message comes up has nothing to do
+    // with which colour capsule it arrived in.
+    setMessage(pickMessage(gacha.messages));
     setPhase("open");
-  }, [gacha.messages]);
+  }, [gacha]);
 
   const handleClose = useCallback(() => {
     setMessage(null);
@@ -60,7 +85,8 @@ export function GachaPreview({ gacha }: { gacha: Gacha }) {
   }, [handleClose]);
 
   // pullCount only advances once a capsule has been opened and closed, so it
-  // doubles as "has the recipient been through a full pull yet".
+  // doubles as "has the recipient been through a full pull yet". Purely a
+  // copy nuance - unrelated to which colour or message gets picked.
   const hint =
     phase === "pulling"
       ? previewContent.hint.pulling
@@ -69,6 +95,40 @@ export function GachaPreview({ gacha }: { gacha: Gacha }) {
         : pullCount > 0
           ? previewContent.hint.again
           : previewContent.hint.idle;
+
+  if (gacha === null) {
+    return (
+      <Reveal>
+        <main className="bg-stage flex min-h-dvh flex-col items-center justify-center px-5 py-6 text-center sm:px-8">
+          <p
+            data-reveal
+            className="text-pink font-display text-[11.5px] font-bold tracking-[0.22em] uppercase"
+          >
+            {previewContent.eyebrow}
+          </p>
+          <h1
+            data-reveal
+            className="text-ink font-display mt-2.5 max-w-[18ch] text-[clamp(1.5rem,3.6vw,2rem)] leading-[1.2] font-extrabold tracking-[-0.015em]"
+          >
+            {previewContent.empty.heading}
+          </h1>
+          <p
+            data-reveal
+            className="text-ink/60 font-body mt-2.5 max-w-[36ch] text-[14.5px] leading-[1.6]"
+          >
+            {previewContent.empty.body}
+          </p>
+          <Link
+            data-reveal
+            href="/create"
+            className="border-line bg-pink text-ink-solid font-display focus-visible:outline-blue mt-7 inline-flex h-[52px] items-center justify-center rounded-full border-2 px-8 text-[15px] font-bold shadow-[0_3px_0_var(--color-line)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_5px_0_var(--color-line)] focus-visible:outline-2 focus-visible:outline-offset-[3px] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-line)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:shadow-[0_2px_0_var(--color-line)]"
+          >
+            {previewContent.empty.cta}
+          </Link>
+        </main>
+      </Reveal>
+    );
+  }
 
   const glyphCount = Math.min(gacha.messages.length, MAX_GLYPHS);
 

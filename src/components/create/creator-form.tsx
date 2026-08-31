@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Reveal } from "@/components/landing/reveal";
 import { content, createPageContent } from "@/lib/content";
+import { saveDraftGacha } from "@/lib/gacha-draft";
 import { MessageField, type MessageDraft } from "@/components/create/message-field";
 import { AddMessageRow } from "@/components/create/add-message-row";
 
@@ -73,6 +74,19 @@ export function CreatorForm() {
       setShowErrors(true);
       return;
     }
+
+    // No backend yet: hand the creator's current edits to the preview page
+    // via sessionStorage. Once Supabase exists this becomes an insert that
+    // returns a real id, and the preview reads by that id instead.
+    saveDraftGacha({
+      id: "draft",
+      title: title.trim(),
+      messages: messages.map((m) => ({
+        id: m.id,
+        label: m.label,
+        text: m.text.trim(),
+      })),
+    });
 
     router.push("/preview");
   }

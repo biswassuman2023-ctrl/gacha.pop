@@ -74,4 +74,11 @@ export const previewContent = {
   },
   capsulesInside: (n: number) =>
     `${n} capsule${n === 1 ? "" : "s"} waiting inside`,
+  /** Shown when the page is opened with no gacha to preview - no drafted
+   *  data yet, rather than than falling back to placeholder content. */
+  empty: {
+    heading: "There's nothing to preview yet",
+    body: "Head back to the creator and write a few messages first.",
+    cta: "Go to the creator",
+  },
 } as const;
