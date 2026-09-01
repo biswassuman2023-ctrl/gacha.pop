@@ -55,6 +55,25 @@ function readFromStorage(): Gacha | null {
   }
 }
 
+/**
+ * Placeholder until Supabase exists. The only page that can currently
+ * reconstruct a gacha is /preview itself (it reads this session's draft),
+ * so that is what "the link" points at for now. Once gachas are persisted
+ * server-side this becomes `${origin}/gacha/${gacha.id}` and every caller
+ * of getShareUrl stays the same.
+ */
+export function getShareUrl(): string {
+  if (typeof window === "undefined") return "";
+  return `${window.location.origin}/preview`;
+}
+
+/**
+ * Placeholder destination for "Support me" - real Buy Me a Coffee homepage,
+ * not a fabricated page. Swap for `https://www.buymeacoffee.com/<handle>`
+ * once there is a real handle to point at.
+ */
+export const SUPPORT_URL = "https://www.buymeacoffee.com/";
+
 function isGacha(value: unknown): value is Gacha {
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;

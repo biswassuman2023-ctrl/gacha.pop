@@ -98,7 +98,12 @@ export function GachaPreview() {
 
   if (gacha === null) {
     return (
-      <Reveal>
+      // key forces a fresh mount (and a fresh useLayoutEffect run) if this
+      // ever follows a "loaded" render instead of the reverse - Reveal's
+      // effect has empty deps, so without this it can end up querying
+      // [data-reveal] against whichever DOM existed when it first ran,
+      // not necessarily the one on screen.
+      <Reveal key="empty">
         <main className="bg-stage flex min-h-dvh flex-col items-center justify-center px-5 py-6 text-center sm:px-8">
           <p
             data-reveal
@@ -133,7 +138,7 @@ export function GachaPreview() {
   const glyphCount = Math.min(gacha.messages.length, MAX_GLYPHS);
 
   return (
-    <Reveal>
+    <Reveal key="loaded">
       <main className="bg-stage flex min-h-dvh flex-col px-5 py-6 sm:px-8 sm:py-8">
         <Link
           data-reveal
@@ -196,6 +201,16 @@ export function GachaPreview() {
           >
             {hint}
           </p>
+
+          {/* Outline, not filled: this is a secondary continuation, not a
+              second primary action competing with the machine above it. */}
+          <Link
+            data-reveal
+            href="/share"
+            className="border-line text-ink font-display focus-visible:outline-blue mt-5 inline-flex h-10 items-center justify-center rounded-full border px-5 text-[13px] font-bold transition-transform duration-150 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-[3px] active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          >
+            {previewContent.readyToShare}
+          </Link>
         </div>
       </main>
 

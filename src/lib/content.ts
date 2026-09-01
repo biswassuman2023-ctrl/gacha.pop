@@ -81,4 +81,26 @@ export const previewContent = {
     body: "Head back to the creator and write a few messages first.",
     cta: "Go to the creator",
   },
+  /** Quiet continuation link at the foot of the preview - not the copy
+   *  action itself, which lives on /share. This one just gets you there. */
+  readyToShare: "Ready to share?",
+} as const;
+
+export const shareContent = {
+  back: "Back to preview",
+  eyebrow: "Ready",
+  heading: "Your gacha is ready.",
+  body: "Send the link to someone you love and let them pull.",
+  copyLink: "Copy link",
+  linkCopied: "Link copied!",
+  support: {
+    prompt: "Enjoyed making a little gacha?",
+    cta: "Support me",
+  },
+  /** Shown if /share is opened with no drafted gacha behind it. */
+  empty: {
+    heading: "Nothing to share yet",
+    body: "Head back to the creator and write a few messages first.",
+    cta: "Go to the creator",
+  },
 } as const;
