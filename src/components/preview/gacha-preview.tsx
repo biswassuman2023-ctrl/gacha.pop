@@ -44,8 +44,12 @@ export function GachaPreview() {
   );
   const [phase, setPhase] = useState<MachinePhase>("idle");
   const [pullCount, setPullCount] = useState(0);
-  const [capsuleColor, setCapsuleColor] = useState<CapsuleColor>(() =>
-    pickCapsuleColor(),
+  // Fixed placeholder, not a random draw: randomness during render differs
+  // between server and client and shows up as a hydration mismatch. It is
+  // never seen either way - the capsule is hidden until a pull, and every
+  // pull picks a fresh colour first. See the same note in the recipient view.
+  const [capsuleColor, setCapsuleColor] = useState<CapsuleColor>(
+    CAPSULE_COLORS[0],
   );
   const [message, setMessage] = useState<GachaMessage | null>(null);
   const machineRef = useRef<GachaMachineHandle>(null);
@@ -113,13 +117,13 @@ export function GachaPreview() {
           </p>
           <h1
             data-reveal
-            className="text-ink font-display mt-2.5 max-w-[18ch] text-[clamp(1.5rem,3.6vw,2rem)] leading-[1.2] font-extrabold tracking-[-0.015em]"
+            className="text-ink-solid font-display mt-2.5 max-w-[18ch] text-[clamp(1.5rem,3.6vw,2rem)] leading-[1.2] font-extrabold tracking-[-0.015em]"
           >
             {previewContent.empty.heading}
           </h1>
           <p
             data-reveal
-            className="text-ink/60 font-body mt-2.5 max-w-[36ch] text-[14.5px] leading-[1.6]"
+            className="text-ink-solid/60 font-body mt-2.5 max-w-[36ch] text-[14.5px] leading-[1.6]"
           >
             {previewContent.empty.body}
           </p>
@@ -159,7 +163,7 @@ export function GachaPreview() {
 
           <h1
             data-reveal
-            className="text-ink font-display mt-2.5 max-w-[16ch] text-center text-[clamp(1.6rem,4vw,2.4rem)] leading-[1.15] font-extrabold tracking-[-0.015em]"
+            className="text-ink-solid font-display mt-2.5 max-w-[16ch] text-center text-[clamp(1.6rem,4vw,2.4rem)] leading-[1.15] font-extrabold tracking-[-0.015em]"
           >
             {gacha.title}
           </h1>
@@ -178,7 +182,7 @@ export function GachaPreview() {
                 />
               ))}
             </span>
-            <span className="text-ink/55 font-body text-[13px]">
+            <span className="text-ink-solid/55 font-body text-[13px]">
               {previewContent.capsulesInside(gacha.messages.length)}
             </span>
           </div>
@@ -197,7 +201,7 @@ export function GachaPreview() {
           <p
             data-reveal
             aria-live="polite"
-            className="text-ink/60 font-body mt-5 text-center text-[13.5px]"
+            className="text-ink-solid/60 font-body mt-5 text-center text-[13.5px]"
           >
             {hint}
           </p>
@@ -207,7 +211,7 @@ export function GachaPreview() {
           <Link
             data-reveal
             href="/share"
-            className="border-line text-ink font-display focus-visible:outline-blue mt-5 inline-flex h-10 items-center justify-center rounded-full border px-5 text-[13px] font-bold transition-transform duration-150 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-[3px] active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            className="border-line text-ink-solid font-display focus-visible:outline-blue mt-5 inline-flex h-10 items-center justify-center rounded-full border px-5 text-[13px] font-bold transition-transform duration-150 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-[3px] active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             {previewContent.readyToShare}
           </Link>

@@ -8,15 +8,20 @@ import { content, shareContent } from "@/lib/content";
 import {
   getDraftGachaSnapshot,
   getServerDraftGachaSnapshot,
-  getShareUrl,
+  publishDraftGacha,
   SUPPORT_URL,
 } from "@/lib/gacha-draft";
+import type { Gacha } from "@/lib/gacha";
 
 function subscribeToNothing() {
   return () => {};
 }
 
 type CopyState = "idle" | "copied";
+type LinkState =
+  | { status: "publishing" }
+  | { status: "ready"; url: string }
+  | { status: "failed" };
 
 /**
  * The completion screen: a distinct page from /preview, not a modal on top
@@ -38,10 +43,46 @@ export function GachaShare() {
     getDraftGachaSnapshot,
     getServerDraftGachaSnapshot,
   );
+
+  if (gacha === null) return <ShareEmpty />;
+  // Split into its own component so the publishing hooks only exist once
+  // there is something to publish, and so arriving with a draft is a real
+  // mount rather than a re-render of the empty state - the latter is what
+  // previously left Reveal's one-shot layout effect measuring the wrong DOM.
+  return <ShareReady gacha={gacha} />;
+}
+
+function ShareReady({ gacha }: { gacha: Gacha }) {
   const [copyState, setCopyState] = useState<CopyState>("idle");
+  const [linkState, setLinkState] = useState<LinkState>({
+    status: "publishing",
+  });
+  const [publishAttempt, setPublishAttempt] = useState(0);
   const frameRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const revertTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // The gacha is saved on arrival, not on the copy click. Two reasons: the
+  // link is ready long before a hand reaches the button, and the clipboard
+  // write has to happen inside the click itself - awaiting a network round
+  // trip first is exactly what gets that write rejected in Safari.
+  useEffect(() => {
+    let cancelled = false;
+
+    publishDraftGacha(gacha).then(
+      (url) => {
+        if (!cancelled) setLinkState({ status: "ready", url });
+      },
+      (error: unknown) => {
+        console.error("Failed to publish gacha:", error);
+        if (!cancelled) setLinkState({ status: "failed" });
+      },
+    );
+
+    return () => {
+      cancelled = true;
+    };
+  }, [gacha, publishAttempt]);
 
   // The photo settling into place, distinct from (and layered on top of)
   // the page's own fade-in: a small tilt and scale on its own timeline, so
@@ -69,8 +110,12 @@ export function GachaShare() {
   }, []);
 
   async function handleCopyLink() {
+    // The button is disabled until this holds a real, saved URL, so there is
+    // no path that copies a link before the gacha behind it exists.
+    if (linkState.status !== "ready") return;
+
     try {
-      await navigator.clipboard.writeText(getShareUrl());
+      await navigator.clipboard.writeText(linkState.url);
     } catch {
       // Clipboard write failed (permissions, insecure context, etc.) - stay
       // in the idle state. Success is only ever claimed when it happened.
@@ -92,47 +137,8 @@ export function GachaShare() {
     revertTimer.current = setTimeout(() => setCopyState("idle"), 2200);
   }
 
-  if (gacha === null) {
-    return (
-      // key forces a fresh mount (and a fresh useLayoutEffect run) if this
-      // ever follows a "loaded" render instead of the reverse - Reveal's
-      // effect has empty deps, so without this it can end up querying
-      // [data-reveal] against whichever DOM existed when it first ran,
-      // not necessarily the one on screen.
-      <Reveal key="empty">
-        <main className="bg-page flex min-h-dvh flex-col items-center justify-center px-5 py-6 text-center sm:px-8">
-          <p
-            data-reveal
-            className="text-pink font-display text-[11.5px] font-bold tracking-[0.22em] uppercase"
-          >
-            {shareContent.eyebrow}
-          </p>
-          <h1
-            data-reveal
-            className="text-ink font-display mt-2.5 max-w-[18ch] text-[clamp(1.5rem,3.6vw,2rem)] leading-[1.2] font-extrabold tracking-[-0.015em]"
-          >
-            {shareContent.empty.heading}
-          </h1>
-          <p
-            data-reveal
-            className="text-ink/60 font-body mt-2.5 max-w-[36ch] text-[14.5px] leading-[1.6]"
-          >
-            {shareContent.empty.body}
-          </p>
-          <Link
-            data-reveal
-            href="/create"
-            className="border-line bg-pink text-ink-solid font-display focus-visible:outline-blue mt-7 inline-flex h-[52px] items-center justify-center rounded-full border-2 px-8 text-[15px] font-bold shadow-[0_3px_0_var(--color-line)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_5px_0_var(--color-line)] focus-visible:outline-2 focus-visible:outline-offset-[3px] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-line)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:shadow-[0_2px_0_var(--color-line)]"
-          >
-            {shareContent.empty.cta}
-          </Link>
-        </main>
-      </Reveal>
-    );
-  }
-
   return (
-    <Reveal key="loaded">
+    <Reveal>
       <main className="bg-page flex min-h-dvh flex-col px-5 py-6 sm:px-8 sm:py-8">
         <Link
           data-reveal
@@ -186,13 +192,36 @@ export function GachaShare() {
             ref={buttonRef}
             type="button"
             onClick={handleCopyLink}
+            disabled={linkState.status !== "ready"}
+            aria-busy={linkState.status === "publishing"}
             aria-live="polite"
-            className="border-line bg-pink text-ink-solid font-display focus-visible:outline-blue mt-8 inline-flex h-[52px] w-full max-w-[240px] items-center justify-center rounded-full border-2 px-8 text-[15px] font-bold shadow-[0_3px_0_var(--color-line)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_5px_0_var(--color-line)] focus-visible:outline-2 focus-visible:outline-offset-[3px] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-line)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:shadow-[0_2px_0_var(--color-line)]"
+            className="border-line bg-pink text-ink-solid font-display focus-visible:outline-blue mt-8 inline-flex h-[52px] w-full max-w-[240px] items-center justify-center rounded-full border-2 px-8 text-[15px] font-bold shadow-[0_3px_0_var(--color-line)] transition-[transform,box-shadow,opacity] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-[3px] enabled:hover:-translate-y-0.5 enabled:hover:shadow-[0_5px_0_var(--color-line)] enabled:active:translate-y-[2px] enabled:active:shadow-[0_1px_0_var(--color-line)] disabled:cursor-default disabled:opacity-55 motion-reduce:transition-none motion-reduce:enabled:hover:translate-y-0 motion-reduce:enabled:hover:shadow-[0_3px_0_var(--color-line)]"
           >
             {copyState === "copied"
               ? shareContent.linkCopied
               : shareContent.copyLink}
           </button>
+
+          {linkState.status === "failed" && (
+            // Says what happened to the link and, importantly, that their
+            // writing is not lost - that is the actual fear at this moment.
+            <p className="text-ink/70 font-body mt-3.5 max-w-[34ch] text-[13px]">
+              {shareContent.link.failed}{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  // Reset here rather than at the top of the effect: the
+                  // effect's job is to talk to the server, and the state it
+                  // starts from belongs to whatever triggered it.
+                  setLinkState({ status: "publishing" });
+                  setPublishAttempt((n) => n + 1);
+                }}
+                className="text-pink font-display focus-visible:outline-blue font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {shareContent.link.retry}
+              </button>
+            </p>
+          )}
 
           <div data-reveal className="mt-9">
             <p className="text-ink/50 font-body text-[12.5px]">
@@ -208,6 +237,42 @@ export function GachaShare() {
             </a>
           </div>
         </div>
+      </main>
+    </Reveal>
+  );
+}
+
+/** /share opened with no draft behind it - a direct visit or a reloaded tab.
+ *  It offers the creator, rather than inventing a gacha to share. */
+function ShareEmpty() {
+  return (
+    <Reveal>
+      <main className="bg-page flex min-h-dvh flex-col items-center justify-center px-5 py-6 text-center sm:px-8">
+        <p
+          data-reveal
+          className="text-pink font-display text-[11.5px] font-bold tracking-[0.22em] uppercase"
+        >
+          {shareContent.eyebrow}
+        </p>
+        <h1
+          data-reveal
+          className="text-ink font-display mt-2.5 max-w-[18ch] text-[clamp(1.5rem,3.6vw,2rem)] leading-[1.2] font-extrabold tracking-[-0.015em]"
+        >
+          {shareContent.empty.heading}
+        </h1>
+        <p
+          data-reveal
+          className="text-ink/60 font-body mt-2.5 max-w-[36ch] text-[14.5px] leading-[1.6]"
+        >
+          {shareContent.empty.body}
+        </p>
+        <Link
+          data-reveal
+          href="/create"
+          className="border-line bg-pink text-ink-solid font-display focus-visible:outline-blue mt-7 inline-flex h-[52px] items-center justify-center rounded-full border-2 px-8 text-[15px] font-bold shadow-[0_3px_0_var(--color-line)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_5px_0_var(--color-line)] focus-visible:outline-2 focus-visible:outline-offset-[3px] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-line)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:shadow-[0_2px_0_var(--color-line)]"
+        >
+          {shareContent.empty.cta}
+        </Link>
       </main>
     </Reveal>
   );

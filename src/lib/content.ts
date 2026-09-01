@@ -86,6 +86,39 @@ export const previewContent = {
   readyToShare: "Ready to share?",
 } as const;
 
+/**
+ * The recipient's side of the product - what someone sees when they open a
+ * link a friend sent them. Deliberately close to previewContent: the creator
+ * previewed this exact experience, so the two must not diverge or the
+ * preview was a lie. What differs is only what honestly differs - there is
+ * no "back to editing" here, and the page opens by naming the gift rather
+ * than the product.
+ */
+export const recipientContent = {
+  /** Read before the title: the gift comes first, the brand does not. */
+  context: "Someone left you a little something.",
+  hint: {
+    idle: "Turn the dial to pull a capsule",
+    pulling: "Something is on its way down",
+    ready: "Tap the capsule to open it",
+    opening: "Opening it…",
+    again: "Turn the dial for another",
+    /** The pull request failed. Says what to do, not what broke. */
+    failed: "That one slipped — give the dial another turn",
+  },
+  reveal: {
+    eyebrow: "Inside the capsule",
+    close: "Close",
+    again: "Pull again",
+  },
+  /** The id is not in the database: wrong link, typo, or never published. */
+  missing: {
+    heading: "Looks like this little gacha wandered off.",
+    body: "The link might be mistyped, or the gacha was never finished.",
+    cta: "Back to Pull & Peek",
+  },
+} as const;
+
 export const shareContent = {
   back: "Back to preview",
   eyebrow: "Ready",
@@ -93,6 +126,12 @@ export const shareContent = {
   body: "Send the link to someone you love and let them pull.",
   copyLink: "Copy link",
   linkCopied: "Link copied!",
+  /** The gacha is saved when this page opens - that is what turns it into a
+   *  link that works from anyone's browser. These cover it not working. */
+  link: {
+    failed: "That didn't save. Your messages are still here.",
+    retry: "Try again",
+  },
   support: {
     prompt: "Enjoyed making a little gacha?",
     cta: "Support me",

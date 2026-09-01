@@ -15,12 +15,15 @@
      pasted-in rectangle. Do not "correct" this value. */
   --color-stage: #d9ebef;
 
-  /* Fixed regardless of theme: used only for text/digits that sit directly on
-     a bright accent fill (pink on the landing page, coral on the creator
-     page). The fill stays the same bright color in both modes, so the text
-     on top must stay dark in both modes too - if this tracked --color-ink
-     instead, it would flip to near-white in dark mode and drop that text to
-     ~2.9-3.2:1, the same AA failure that ruled out white text in light mode. */
+  /* Fixed regardless of theme. Use this for text on ANY ground that does not
+     itself change between modes:
+       - bright accent fills (pink CTAs, coral on the creator page)
+       - --color-stage, the machine band, which is pinned to the artwork
+     The ground stays put in both modes, so the text on it must stay dark in
+     both modes too. If this tracked --color-ink it would flip to near-white
+     over an unchanged background - on the accent fills that is the ~2.9-3.2:1
+     AA failure that ruled out white text in light mode, and on the stage band
+     it measured 1.09-1.17:1, i.e. genuinely invisible. */
   --color-ink-solid: #151923;
 }
 

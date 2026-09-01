@@ -1,15 +1,15 @@
 import type { Gacha } from "@/lib/gacha";
 
 /**
- * Temporary hand-off between /create and /preview while there is no backend:
- * the creator's in-progress gacha is stashed here on "Preview" and read back
- * on the preview page. sessionStorage, not localStorage - this is scratch
- * state for the current visit, not something that should outlive the tab or
- * follow the user to a different gacha next week.
+ * Hand-off between /create and /preview: the creator's in-progress gacha is
+ * stashed here on "Preview" and read back on the preview page.
+ * sessionStorage, not localStorage - this is scratch state for the current
+ * visit, not something that should outlive the tab.
  *
- * When Supabase lands, /create writes a row and gets a real id back, and
- * /preview (or /gacha/[id]) fetches by that id instead. Nothing outside this
- * file needs to change - callers only ever deal with a `Gacha`.
+ * This is only ever the draft. It is not the source of truth for a shared
+ * gacha and must never become one: the moment a link is handed to someone
+ * else, the gacha has to live server-side (see publishDraftGacha below), or
+ * the link would break the instant the creator closed their tab.
  */
 const DRAFT_STORAGE_KEY = "pullAndPeek:draftGacha";
 
@@ -56,15 +56,89 @@ function readFromStorage(): Gacha | null {
 }
 
 /**
- * Placeholder until Supabase exists. The only page that can currently
- * reconstruct a gacha is /preview itself (it reads this session's draft),
- * so that is what "the link" points at for now. Once gachas are persisted
- * server-side this becomes `${origin}/gacha/${gacha.id}` and every caller
- * of getShareUrl stays the same.
+ * Publishing: the point where a private draft becomes a real, persistent
+ * gacha with a link that works from anyone's browser.
+ *
+ * This is the boundary the draft above exists to reach. Everything before it
+ * lives in this tab; everything after it lives in the database. The share URL
+ * therefore depends on nothing in the creator's browser - they can close the
+ * tab, and the link still opens.
  */
-export function getShareUrl(): string {
-  if (typeof window === "undefined") return "";
-  return `${window.location.origin}/preview`;
+const PUBLISHED_STORAGE_KEY = "pullAndPeek:publishedGacha";
+
+/** Identifies a draft by its content, so that re-visiting /share with the
+ *  same gacha reuses the row it already created instead of quietly filling
+ *  the table with duplicates on every back-and-forward. Editing anything
+ *  changes the fingerprint and correctly publishes a new gacha. */
+function fingerprint(gacha: Gacha): string {
+  return JSON.stringify([
+    gacha.title,
+    gacha.messages.map((m) => [m.label, m.text]),
+  ]);
+}
+
+function readPublished(): { fingerprint: string; id: string } | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(PUBLISHED_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    const v = parsed as Record<string, unknown>;
+    if (typeof v.fingerprint !== "string" || typeof v.id !== "string") {
+      return null;
+    }
+    return { fingerprint: v.fingerprint, id: v.id };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Saves the gacha and returns the link to send. Idempotent for an unchanged
+ * draft: publishing the same content twice returns the same id.
+ *
+ * Throws if the save fails - the caller must not present a link that does
+ * not resolve, so a failure has to surface rather than be smoothed over.
+ */
+export async function publishDraftGacha(gacha: Gacha): Promise<string> {
+  const print = fingerprint(gacha);
+  const existing = readPublished();
+  if (existing && existing.fingerprint === print) {
+    return shareUrlForId(existing.id);
+  }
+
+  const response = await fetch("/api/gachas", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: gacha.title,
+      messages: gacha.messages.map((m) => ({ label: m.label, text: m.text })),
+    }),
+  });
+
+  if (!response.ok) throw new Error(`Publish failed (${response.status})`);
+
+  const { id } = (await response.json()) as { id: string };
+  if (typeof id !== "string" || id.length === 0) {
+    throw new Error("Publish returned no id");
+  }
+
+  try {
+    window.sessionStorage.setItem(
+      PUBLISHED_STORAGE_KEY,
+      JSON.stringify({ fingerprint: print, id }),
+    );
+  } catch {
+    // Only costs a duplicate row if they come back to /share later; the link
+    // just created is still perfectly good.
+  }
+
+  return shareUrlForId(id);
+}
+
+function shareUrlForId(id: string): string {
+  return `${window.location.origin}/gacha/${id}`;
 }
 
 /**

@@ -21,7 +21,14 @@ import { Capsule, type CapsuleColor } from "@/components/preview/capsule";
 
 const { machine } = content;
 
-export type MachinePhase = "idle" | "pulling" | "ready" | "open";
+/**
+ * "opening" is the gap between tapping the capsule and the message being in
+ * hand - on the recipient route the message is fetched from the server, so
+ * that gap is real and nothing must be interactive during it. The preview
+ * has its messages locally and passes straight from "ready" to "open", so it
+ * simply never uses this state.
+ */
+export type MachinePhase = "idle" | "pulling" | "ready" | "opening" | "open";
 
 /**
  * The machine as an interactive object. The artwork is the supplied file,
@@ -158,7 +165,11 @@ export function GachaMachine({
 
   useImperativeHandle(ref, () => ({ pull, clearCapsule }), [pull, clearCapsule]);
 
-  const dialDisabled = phase === "pulling" || phase === "open";
+  // The dial is live only when the machine is genuinely at rest. Everything
+  // else - mid-drop, mid-open, message on screen - locks it, which is what
+  // stops a stack of overlapping pulls from repeated clicking.
+  const dialDisabled = phase !== "idle";
+  // And the capsule is tappable only once it has actually landed.
   const capsuleReady = phase === "ready";
 
   return (

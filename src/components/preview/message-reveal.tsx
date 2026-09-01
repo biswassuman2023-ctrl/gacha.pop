@@ -14,14 +14,28 @@ import type { GachaMessage } from "@/lib/gacha";
  * The creator's own label sits above their message in the same quiet italic
  * it has in the editor, so what they wrote as context arrives as context.
  */
+/** The three strings on the card. Defaulted rather than required so the
+ *  preview keeps calling this exactly as before, while the recipient route
+ *  can pass its own copy without importing previewContent. */
+export type RevealLabels = {
+  eyebrow: string;
+  close: string;
+  again: string;
+};
+
 export function MessageReveal({
   message,
   capsuleColor,
+  labels = previewContent.reveal,
   onClose,
   onPullAgain,
 }: {
-  message: GachaMessage;
+  // Only what is actually rendered. A full GachaMessage satisfies this, so
+  // the preview passes one unchanged, while the recipient route can pass the
+  // server's two-field pull payload without inventing a row id for it.
+  message: Pick<GachaMessage, "label" | "text">;
   capsuleColor: CapsuleColor;
+  labels?: RevealLabels;
   onClose: () => void;
   onPullAgain: () => void;
 }) {
@@ -99,7 +113,7 @@ export function MessageReveal({
             id="reveal-eyebrow"
             className="text-pink font-display text-[11.5px] font-bold tracking-[0.2em] uppercase"
           >
-            {previewContent.reveal.eyebrow}
+            {labels.eyebrow}
           </p>
         </div>
 
@@ -119,7 +133,7 @@ export function MessageReveal({
             onClick={onClose}
             className="text-ink/55 hover:text-ink font-display text-[14px] font-bold transition-colors"
           >
-            {previewContent.reveal.close}
+            {labels.close}
           </button>
           <button
             ref={primaryRef}
@@ -127,7 +141,7 @@ export function MessageReveal({
             onClick={onPullAgain}
             className="border-line bg-pink text-ink-solid font-display focus-visible:outline-blue inline-flex h-[46px] items-center justify-center rounded-full border-2 px-6 text-[14.5px] font-bold shadow-[0_3px_0_var(--color-line)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_5px_0_var(--color-line)] focus-visible:outline-2 focus-visible:outline-offset-[3px] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-line)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:shadow-[0_3px_0_var(--color-line)]"
           >
-            {previewContent.reveal.again}
+            {labels.again}
           </button>
         </div>
       </div>
