@@ -111,7 +111,7 @@ export function GachaPreview() {
         <main className="bg-stage flex min-h-dvh flex-col items-center justify-center px-5 py-6 text-center sm:px-8">
           <p
             data-reveal
-            className="text-pink font-display text-[11.5px] font-bold tracking-[0.22em] uppercase"
+            className="text-pink-deep font-display text-[11.5px] font-bold tracking-[0.22em] uppercase"
           >
             {previewContent.eyebrow}
           </p>
@@ -123,7 +123,7 @@ export function GachaPreview() {
           </h1>
           <p
             data-reveal
-            className="text-ink-solid/60 font-body mt-2.5 max-w-[36ch] text-[14.5px] leading-[1.6]"
+            className="text-ink-solid/65 font-body mt-2.5 max-w-[36ch] text-[14.5px] leading-[1.6]"
           >
             {previewContent.empty.body}
           </p>
@@ -147,7 +147,7 @@ export function GachaPreview() {
         <Link
           data-reveal
           href="/create"
-          className="text-pink font-display focus-visible:outline-blue inline-flex w-fit items-center gap-1.5 text-[12.5px] font-bold tracking-[0.2em] uppercase focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="text-pink-deep font-display focus-visible:outline-blue inline-flex w-fit items-center gap-1.5 text-[12.5px] font-bold tracking-[0.2em] uppercase focus-visible:outline-2 focus-visible:outline-offset-4"
         >
           <span aria-hidden>&larr;</span>
           {previewContent.back}
@@ -156,7 +156,7 @@ export function GachaPreview() {
         <div className="flex flex-1 flex-col items-center justify-center py-6">
           <p
             data-reveal
-            className="text-pink font-display text-[11.5px] font-bold tracking-[0.22em] uppercase"
+            className="text-pink-deep font-display text-[11.5px] font-bold tracking-[0.22em] uppercase"
           >
             {previewContent.eyebrow}
           </p>
@@ -182,7 +182,7 @@ export function GachaPreview() {
                 />
               ))}
             </span>
-            <span className="text-ink-solid/55 font-body text-[13px]">
+            <span className="text-pink-deep font-body text-[13px]">
               {previewContent.capsulesInside(gacha.messages.length)}
             </span>
           </div>
@@ -201,7 +201,7 @@ export function GachaPreview() {
           <p
             data-reveal
             aria-live="polite"
-            className="text-ink-solid/60 font-body mt-5 text-center text-[13.5px]"
+            className="text-pink-deep font-body mt-5 text-center text-[13.5px]"
           >
             {hint}
           </p>

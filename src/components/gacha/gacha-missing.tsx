@@ -23,7 +23,7 @@ export function GachaMissing() {
         </h1>
         <p
           data-reveal
-          className="text-ink-solid/60 font-body mt-3 max-w-[38ch] text-[14.5px] leading-[1.6]"
+          className="text-ink-solid/65 font-body mt-3 max-w-[38ch] text-[14.5px] leading-[1.6]"
         >
           {recipientContent.missing.body}
         </p>

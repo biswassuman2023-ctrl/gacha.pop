@@ -10,6 +10,21 @@
   --color-blue: #2f72c9;
   --color-lavender: #b9a9e8;
 
+  /* The same pink, taken down to a weight that works as small text.
+     --color-pink is a fill colour: it is built to sit behind dark text on a
+     button, and at 2.58:1 on the stage band it cannot BE the text. This is
+     the same hue (~340 vs 342, so it still reads pink rather than red or
+     purple), just darker and slightly less saturated, and it clears 4.5:1 on
+     both the stage band and the cream page.
+
+     Use it for small text on the light grounds. Keep --color-pink for what
+     it is good at: filled buttons, larger accents, decorative shapes, where
+     the contrast requirement lands on the text sitting on top instead.
+
+     Fixed in both themes, for the same reason as --color-ink-solid: the
+     stage band it sits on is pinned to the artwork and does not flip. */
+  --color-pink-deep: #b8265a;
+
   /* Sampled from the machine artwork's own background. The stage band must
      match it exactly so the image edges dissolve instead of reading as a
      pasted-in rectangle. Do not "correct" this value. */

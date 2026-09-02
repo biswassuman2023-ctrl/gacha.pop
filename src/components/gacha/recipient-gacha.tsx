@@ -140,7 +140,7 @@ export function RecipientGacha({ gacha }: { gacha: GachaSummary }) {
         <Link
           data-reveal
           href="/"
-          className="text-ink-solid/65 hover:text-pink font-display focus-visible:outline-blue w-fit text-[11.5px] font-bold tracking-[0.22em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="text-ink-solid/65 hover:text-pink-deep font-display focus-visible:outline-blue w-fit text-[11.5px] font-bold tracking-[0.22em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
         >
           {content.brand}
         </Link>
@@ -148,7 +148,7 @@ export function RecipientGacha({ gacha }: { gacha: GachaSummary }) {
         <div className="flex flex-1 flex-col items-center justify-center py-6">
           <p
             data-reveal
-            className="text-pink font-display text-[11.5px] font-bold tracking-[0.22em] uppercase"
+            className="text-pink-deep font-display text-[11.5px] font-bold tracking-[0.22em] uppercase"
           >
             {recipientContent.context}
           </p>
@@ -178,7 +178,7 @@ export function RecipientGacha({ gacha }: { gacha: GachaSummary }) {
                 />
               ))}
             </span>
-            <span className="text-ink-solid/55 font-body text-[13px]">
+            <span className="text-pink-deep font-body text-[13px]">
               {previewContent.capsulesInside(gacha.messageCount)}
             </span>
           </div>
@@ -197,7 +197,7 @@ export function RecipientGacha({ gacha }: { gacha: GachaSummary }) {
           <p
             data-reveal
             aria-live="polite"
-            className="text-ink-solid/60 font-body mt-5 text-center text-[13.5px]"
+            className="text-pink-deep font-body mt-5 text-center text-[13.5px]"
           >
             {hint}
           </p>

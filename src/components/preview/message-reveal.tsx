@@ -111,14 +111,14 @@ export function MessageReveal({
           <Capsule color={capsuleColor} className="size-6 shrink-0" />
           <p
             id="reveal-eyebrow"
-            className="text-pink font-display text-[11.5px] font-bold tracking-[0.2em] uppercase"
+            className="text-pink-deep dark:text-pink font-display text-[11.5px] font-bold tracking-[0.2em] uppercase"
           >
             {labels.eyebrow}
           </p>
         </div>
 
         {message.label.trim().length > 0 && (
-          <p className="text-ink/55 font-body mt-5 text-[13.5px] italic">
+          <p className="text-ink/70 font-body mt-5 text-[13.5px] italic">
             {message.label}
           </p>
         )}
@@ -131,7 +131,7 @@ export function MessageReveal({
           <button
             type="button"
             onClick={onClose}
-            className="text-ink/55 hover:text-ink font-display text-[14px] font-bold transition-colors"
+            className="text-ink/70 hover:text-ink font-display text-[14px] font-bold transition-colors"
           >
             {labels.close}
           </button>
